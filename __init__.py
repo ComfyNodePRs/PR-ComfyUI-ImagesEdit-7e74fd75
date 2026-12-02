@@ -1,3 +1,5 @@
+from os.path import basename
+
 from comfy_api.latest import ComfyExtension, io
 from server import PromptServer
 import folder_paths
@@ -37,6 +39,13 @@ class ImagesEditConsole(io.ComfyNode):
 class ImagesEditMiniMaxH3Workflow(io.ComfyNode):
     @classmethod
     def define_schema(cls):
+        clip_names = folder_paths.get_filename_list("text_encoders")
+
+        def default_clip(filename):
+            if filename in clip_names:
+                return filename
+            return next((name for name in clip_names if basename(name) == filename), filename)
+
         return io.Schema(
             node_id="ImagesEditMiniMaxH3Workflow",
             display_name="MiniMax H3 图像修图",
@@ -51,9 +60,10 @@ class ImagesEditMiniMaxH3Workflow(io.ComfyNode):
                 ),
                 io.Combo.Input(
                     "clip_name",
-                    options=folder_paths.get_filename_list("text_encoders"),
-                    default="qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
-                    display_name="文本编码器",
+                    options=clip_names,
+                    default=default_clip("qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),
+                    display_name="H3 主文本编码器",
+                    tooltip="选择适配 MiniMax H3 的 5120 维文本编码器，例如 Qwen3-VL 32B。",
                 ),
                 io.Combo.Input(
                     "vae_name",
@@ -79,6 +89,13 @@ class ImagesEditMiniMaxH3Workflow(io.ComfyNode):
                     display_name="LoRA 2",
                 ),
                 io.Float.Input("lora_2_strength", default=1.0, min=-100.0, max=100.0, step=0.05, display_name="LoRA 2 强度"),
+                io.Combo.Input(
+                    "pe_clip_name",
+                    options=clip_names,
+                    default=default_clip("qwen3.5_9b_w4a8_gptq.safetensors"),
+                    display_name="PE 提示词编码器",
+                    optional=True,
+                ),
             ],
             outputs=[io.Custom("IMAGES_EDIT_WORKFLOW").Output(display_name="工作流")],
         )

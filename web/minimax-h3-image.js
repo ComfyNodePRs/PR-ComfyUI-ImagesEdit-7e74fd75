@@ -63,6 +63,10 @@ async function waitForImage(promptId, onStatus) {
 }
 
 async function createPrompt(node, { mode, image, prompt, edit, size, onStatus }) {
+    const values = settingsFor(node);
+    if (values.clip_name?.split(/[\\/]/).pop() === "qwen3.5_9b_w4a8_gptq.safetensors") {
+        throw new Error("Qwen3.5 9B 请放在 PE 提示词编码器。H3 主文本编码器需要 5120 维模型，例如 Qwen3-VL 32B。");
+    }
     const generating = mode === "generate";
     let uploaded = [];
     let hasMask = false;
@@ -86,7 +90,6 @@ async function createPrompt(node, { mode, image, prompt, edit, size, onStatus })
     graph.configure(workflow);
     const promptData = await app.graphToPrompt(graph);
     const output = promptData.output;
-    const values = settingsFor(node);
 
     if (generating) {
         for (const id of [45, 56, 48, 50, 62]) delete output[id];
@@ -118,7 +121,7 @@ async function createPrompt(node, { mode, image, prompt, edit, size, onStatus })
     output["43"].inputs.value = prompt;
     output["29"].inputs.unet_name = values.unet_name;
     output["30"].inputs.clip_name = values.clip_name;
-    output["35"].inputs.clip_name = values.clip_name;
+    if (values.pe_clip_name) output["35"].inputs.clip_name = values.pe_clip_name;
     output["31"].inputs.vae_name = values.vae_name;
     const selectedLoras = [
         { name: values.lora_name, strength: values.lora_strength },
@@ -162,6 +165,10 @@ async function createPrompt(node, { mode, image, prompt, edit, size, onStatus })
             delete output["32"].inputs[conditioningName];
             delete output["34"].inputs[textName];
         }
+    }
+    if (!values.enable_pe) {
+        delete output["41"].inputs.on_true;
+        for (const id of [34, 35, 39, 40, 44]) delete output[id];
     }
     return output;
 }

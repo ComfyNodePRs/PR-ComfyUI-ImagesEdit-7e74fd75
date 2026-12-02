@@ -118,6 +118,7 @@ async function createPrompt(node, { mode, image, prompt, edit, size, onStatus })
     output["43"].inputs.value = prompt;
     output["29"].inputs.unet_name = values.unet_name;
     output["30"].inputs.clip_name = values.clip_name;
+    output["35"].inputs.clip_name = values.clip_name;
     output["31"].inputs.vae_name = values.vae_name;
     const selectedLoras = [
         { name: values.lora_name, strength: values.lora_strength },

@@ -1,0 +1,4 @@
+MediaPipe Tasks Vision 0.10.32, Copyright Google LLC and the MediaPipe Authors.
+The JavaScript bundle and SIMD WebAssembly runtime are from @mediapipe/tasks-vision.
+The Face Landmarker float16 model is reused from the ComfyUI-CapCut project.
+See LICENSE for the Apache 2.0 license.

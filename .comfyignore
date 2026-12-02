@@ -1,0 +1,4 @@
+# GitHub configuration, tests, and local pack output are not runtime files.
+/.github/
+/tests/
+/node.zip
